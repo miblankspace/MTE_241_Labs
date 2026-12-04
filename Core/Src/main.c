@@ -30,42 +30,6 @@ extern void runFirstThread(void);
 
 #define RUN_FIRST_THREAD 0x3
 
-int main(void)
-{
-
-  /* MCU Configuration: Don't change this or the whole chip won't work!*/
-
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
-  /* Configure the system clock */
-  SystemClock_Config();
-
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_USART2_UART_Init();
-  /* MCU Configuration is now complete. Start writing your code below this line */
-  uint32_t* MSP_INIT_VAL = *(uint32_t**)0x0;
-  printf("MSP Init is: %p\r\n",MSP_INIT_VAL); //note the %p to print a pointer. It will be in hex
-
-  uint32_t PSP_val = (uint32_t)MSP_INIT_VAL - 0x400;
-  __set_PSP(PSP_val);
-  __set_CONTROL(0x2);
-
-  print_continuously();
-  jumpAssembly((void*)print_continuously);
-
-  *(--stackptr) = 1<<24; //A magic number, this is xPSR
-  *(--stackptr) = (uint32_t)print_continuously; //the function name
-  *(--stackptr) = 0xA; //An arbitrary number
-
-  for(i=0;i<15;i++)
-  {
-	  *(--stackptr)=0xA;
-  }
-}
-
-/* Infinite loop */
-/* USER CODE BEGIN WHILE */
 void print_continuously()
 {
 	  while (1)
@@ -107,7 +71,7 @@ void SVC_Handler_Main( unsigned int *svc_args )
 			printf("I AM CRASHING OUT! GET ME OUT.\r\n");
 			break;
 		case RUN_FIRST_THREAD:
-			__set_PSP(stackptr);
+			__set_PSP((uint32_t)stackptr);
 			runFirstThread();
 			break;
 		case 17: //17 is sort of arbitrarily chosen
@@ -116,6 +80,51 @@ void SVC_Handler_Main( unsigned int *svc_args )
 		default: /* unknown SVC */
 			break;
 	}
+}
+
+int main(void)
+{
+
+  /* MCU Configuration: Don't change this or the whole chip won't work!*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
+  /* Configure the system clock */
+  SystemClock_Config();
+
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_USART2_UART_Init();
+  /* MCU Configuration is now complete. Start writing your code below this line */
+
+  uint32_t* MSP_INIT_VAL = *(uint32_t**)0x0;
+  printf("MSP Init is: %p\r\n",MSP_INIT_VAL); //note the %p to print a pointer. It will be in hex
+
+  uint32_t PSP_val = (uint32_t)MSP_INIT_VAL - 0x400;
+  stackptr = (uint32_t *)PSP_val;
+  //__set_PSP((uint32_t)stackptr);
+  //__set_PSP(PSP_val);
+  //__set_CONTROL(0x2);
+
+  //pt. 1
+  //print_continuously();
+  //jumpAssembly((void*)print_continuously);
+
+  //pt. 2
+  __asm("SVC #17");
+  print_chill();
+  print_stressed();
+
+  //pt. 3
+  *(--stackptr) = 1<<24; //A magic number, this is xPSR
+  *(--stackptr) = (uint32_t)print_continuously; //the function name
+
+  for(int i=0;i<14;i++)
+  {
+	  *(--stackptr)=0xA;
+  }
+
+  __asm volatile ("SVC #3");
 }
 /* USER CODE END 3 */
 
