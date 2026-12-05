@@ -19,16 +19,13 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include <stdio.h> //You are permitted to use this library, but currently only printf is implemented. Anything else is up to you!
+#include "kernel.h"
 
 /**
   * @brief  The application entry point.
   * @retval int
   */
 
-uint32_t* stackptr;
-extern void runFirstThread(void);
-
-#define RUN_FIRST_THREAD 0x3
 
 void print_continuously()
 {
@@ -53,35 +50,6 @@ void print_stressed()
 	__asm("SVC #1");
 }
 
-void SVC_Handler_Main( unsigned int *svc_args )
-{
-	unsigned int svc_number;
-	/*
-	* Stack contains:
-	* r0, r1, r2, r3, r12, r14, the return address and xPSR
-	* First argument (r0) is svc_args[0]
-	*/
-	svc_number = ( ( char * )svc_args[ 6 ] )[ -2 ] ;
-	switch( svc_number )
-	{
-		case 0:
-			printf("Engineering is so cool and so chill. I love engineering.\r\n");
-			break;
-		case 1:
-			printf("I AM CRASHING OUT! GET ME OUT.\r\n");
-			break;
-		case RUN_FIRST_THREAD:
-			__set_PSP((uint32_t)stackptr);
-			runFirstThread();
-			break;
-		case 17: //17 is sort of arbitrarily chosen
-			printf("Success!\r\n");
-			break;
-		default: /* unknown SVC */
-			break;
-	}
-}
-
 int main(void)
 {
 
@@ -100,14 +68,8 @@ int main(void)
   uint32_t* MSP_INIT_VAL = *(uint32_t**)0x0;
   printf("MSP Init is: %p\r\n",MSP_INIT_VAL); //note the %p to print a pointer. It will be in hex
 
-  uint32_t PSP_val = (uint32_t)MSP_INIT_VAL - 0x400;
-  stackptr = (uint32_t *)PSP_val;
-  //__set_PSP((uint32_t)stackptr);
-  //__set_PSP(PSP_val);
-  //__set_CONTROL(0x2);
-
   //pt. 1
-  //print_continuously();
+  //print_continuously(NULL);
   //jumpAssembly((void*)print_continuously);
 
   //pt. 2
@@ -115,16 +77,10 @@ int main(void)
   print_chill();
   print_stressed();
 
-  //pt. 3
-  *(--stackptr) = 1<<24; //A magic number, this is xPSR
-  *(--stackptr) = (uint32_t)print_continuously; //the function name
-
-  for(int i=0;i<14;i++)
-  {
-	  *(--stackptr)=0xA;
-  }
-
-  __asm volatile ("SVC #3");
+  //lab 3
+  osKernelInitialize();
+  osCreateThread(print_continuously);
+  osKernelStart();
 }
 /* USER CODE END 3 */
 

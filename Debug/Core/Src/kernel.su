@@ -1,0 +1,5 @@
+../Core/Src/kernel.c:11:6:osKernelInitialize	16	static
+../Core/Src/kernel.c:18:11:allocateStack	16	static
+../Core/Src/kernel.c:29:5:osCreateThread	24	static
+../Core/Src/kernel.c:49:6:osKernelStart	4	static,ignoring_inline_asm
+../Core/Src/kernel.c:54:6:SVC_Handler_Main	24	static,ignoring_inline_asm
