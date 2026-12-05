@@ -27,7 +27,7 @@
   */
 
 
-void print_continuously()
+void print_continuously(void* arg)
 {
 	  while (1)
 	  {
