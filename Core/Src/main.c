@@ -27,11 +27,21 @@
   */
 
 
-void print_continuously(void* arg)
+void thread1(void* arg)
 {
 	  while (1)
 	  {
-		printf("Hello, PC!\r\n");
+		printf("Thread 1\r\n");
+		osYield();
+	  }
+}
+
+void thread2(void* arg)
+{
+	  while (1)
+	  {
+		printf("Thread 2\r\n");
+		osYield();
 	  }
 }
 
@@ -65,21 +75,10 @@ int main(void)
   MX_USART2_UART_Init();
   /* MCU Configuration is now complete. Start writing your code below this line */
 
-  uint32_t* MSP_INIT_VAL = *(uint32_t**)0x0;
-  printf("MSP Init is: %p\r\n",MSP_INIT_VAL); //note the %p to print a pointer. It will be in hex
-
-  //pt. 1
-  //print_continuously(NULL);
-  //jumpAssembly((void*)print_continuously);
-
-  //pt. 2
-  __asm("SVC #17");
-  print_chill();
-  print_stressed();
-
-  //lab 3
+  //lab 4
   osKernelInitialize();
-  osCreateThread(print_continuously);
+  osCreateThread(thread1);
+  osCreateThread(thread2);
   osKernelStart();
 }
 /* USER CODE END 3 */

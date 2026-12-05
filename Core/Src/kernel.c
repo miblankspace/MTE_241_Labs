@@ -6,13 +6,17 @@ extern void runFirstThread(void);
 
 static uint32_t* last_stack; // address of the last stack allocation
 static uint32_t* pool_bottom; // lowest valid address of the stack pool
-thread kthread;	// single thread for now
+static thread kthreads[MAX_THREADS];	// array of threads
+static int current_thread = 0;
+static int num_threads = 0;
 
 void osKernelInitialize(void)
 {
 	uint32_t* msp_init = *(uint32_t**)0x0;
 	last_stack = msp_init;
-	pool_bottom = (uint32_t*)((uint32_t)msp_init - 0x4000);
+	pool_bottom = (uint32_t*)((uint32_t)msp_init - POOL_SIZE);
+	current_thread = 0;
+	num_threads = 0;
 }
 
 uint32_t* allocateStack(void)
@@ -28,6 +32,11 @@ uint32_t* allocateStack(void)
 
 int osCreateThread(void (*fcn)(void*))
 {
+	if (num_threads >= MAX_THREADS)
+	{
+		return 0;
+	}
+
 	uint32_t* sp = allocateStack();
 	if (sp == NULL)
 	{
@@ -41,14 +50,27 @@ int osCreateThread(void (*fcn)(void*))
 	  *(--sp)=0xA;
 	}
 
-	kthread.sp = sp;
-	kthread.thread_function = fcn;
+	kthreads[num_threads].sp = sp;
+	kthreads[num_threads].thread_function = fcn;
+	num_threads += 1;
 	return 1;
 }
 
-void osKernelStart()
+void osKernelStart(void)
 {
 	__asm volatile ("SVC #3");
+}
+
+void osSched(void)
+{
+	kthreads[current_thread].sp = (uint32_t*)(__get_PSP() - 8*4);
+	current_thread = (current_thread + 1) % num_threads;
+	__set_PSP((uint32_t)kthreads[current_thread].sp);
+}
+
+void osYield(void)
+{
+	__asm volatile ("SVC #5");
 }
 
 void SVC_Handler_Main(unsigned int *svc_args)
@@ -69,8 +91,13 @@ void SVC_Handler_Main(unsigned int *svc_args)
 			printf("I AM CRASHING OUT! GET ME OUT.\r\n");
 			break;
 		case RUN_FIRST_THREAD:
-			__set_PSP((uint32_t)kthread.sp);
+			__set_PSP((uint32_t)kthreads[current_thread].sp);
 			runFirstThread();
+			break;
+		case YIELD:
+			//Pend an interrupt to do the context switch
+			SCB->ICSR |= 1<<28;
+			__asm("isb");
 			break;
 		case 17: //17 is sort of arbitrarily chosen
 			printf("Success!\r\n");

@@ -1,5 +1,7 @@
-../Core/Src/kernel.c:11:6:osKernelInitialize	1
-../Core/Src/kernel.c:18:11:allocateStack	2
-../Core/Src/kernel.c:29:5:osCreateThread	3
-../Core/Src/kernel.c:49:6:osKernelStart	1
-../Core/Src/kernel.c:54:6:SVC_Handler_Main	5
+../Core/Src/kernel.c:13:6:osKernelInitialize	1
+../Core/Src/kernel.c:22:11:allocateStack	2
+../Core/Src/kernel.c:33:5:osCreateThread	4
+../Core/Src/kernel.c:59:6:osKernelStart	1
+../Core/Src/kernel.c:64:6:osSched	1
+../Core/Src/kernel.c:71:6:osYield	1
+../Core/Src/kernel.c:76:6:SVC_Handler_Main	6
