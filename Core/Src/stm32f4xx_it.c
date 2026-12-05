@@ -20,8 +20,10 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f4xx_it.h"
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <kernel.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,7 +57,9 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-
+extern thread kthreads[MAX_THREADS];
+extern int current_thread;
+extern int kernel_running;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -161,13 +165,20 @@ void DebugMon_Handler(void)
   */
 void SysTick_Handler(void)
 {
-  /* USER CODE BEGIN SysTick_IRQn 0 */
+	HAL_IncTick(); // keep
 
-  /* USER CODE END SysTick_IRQn 0 */
-  HAL_IncTick();
-  /* USER CODE BEGIN SysTick_IRQn 1 */
-
-  /* USER CODE END SysTick_IRQn 1 */
+	if (kernel_running)
+	{
+		//Add a software timer
+		if (kthreads[current_thread].time_remaining > 0 ) {
+		   kthreads[current_thread].time_remaining -= 1;
+		}
+		if ( kthreads[current_thread].time_remaining ==0  ) {
+		kthreads[current_thread].time_remaining = kthreads[current_thread].timeslice;
+		 SCB->ICSR |= 1<<28; //Pend an interrupt to do the context switch
+		__asm("isb");
+		}
+	}
 }
 
 /******************************************************************************/

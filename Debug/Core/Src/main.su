@@ -1,6 +1,6 @@
-../Core/Src/main.c:30:6:thread1	16	static
-../Core/Src/main.c:39:6:thread2	16	static
-../Core/Src/main.c:48:6:jumpAssembly	16	static,ignoring_inline_asm
-../Core/Src/main.c:53:6:print_chill	4	static,ignoring_inline_asm
-../Core/Src/main.c:58:6:print_stressed	4	static,ignoring_inline_asm
-../Core/Src/main.c:63:5:main	8	static
+../Core/Src/main.c:37:6:varUpdate	16	static
+../Core/Src/main.c:53:6:varPrint	24	static
+../Core/Src/main.c:63:6:jumpAssembly	16	static,ignoring_inline_asm
+../Core/Src/main.c:68:6:print_chill	4	static,ignoring_inline_asm
+../Core/Src/main.c:73:6:print_stressed	4	static,ignoring_inline_asm
+../Core/Src/main.c:78:5:main	8	static

@@ -1,7 +1,8 @@
-../Core/Src/kernel.c:13:6:osKernelInitialize	16	static
-../Core/Src/kernel.c:22:11:allocateStack	16	static
-../Core/Src/kernel.c:33:5:osCreateThread	24	static
-../Core/Src/kernel.c:59:6:osKernelStart	4	static,ignoring_inline_asm
-../Core/Src/kernel.c:64:6:osSched	16	static,ignoring_inline_asm
-../Core/Src/kernel.c:71:6:osYield	4	static,ignoring_inline_asm
-../Core/Src/kernel.c:76:6:SVC_Handler_Main	24	static,ignoring_inline_asm
+../Core/Src/kernel.c:14:6:osKernelInitialize	16	static
+../Core/Src/kernel.c:24:11:allocateStack	16	static
+../Core/Src/kernel.c:35:5:osCreateThread	16	static
+../Core/Src/kernel.c:40:5:osCreateThreadWithDeadline	40	static
+../Core/Src/kernel.c:72:6:osKernelStart	4	static,ignoring_inline_asm
+../Core/Src/kernel.c:78:6:osSched	16	static,ignoring_inline_asm
+../Core/Src/kernel.c:86:6:osYield	4	static,ignoring_inline_asm
+../Core/Src/kernel.c:91:6:SVC_Handler_Main	24	static,ignoring_inline_asm
